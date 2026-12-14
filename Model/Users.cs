@@ -12,7 +12,7 @@ namespace EMedicineBE.Model
         public decimal Fund { get; set; }
         public string Type { get; set; }
         public int Status { get; set; }
-        public string CreateOn { get; set; }
+        public DateTime CreateOn { get; set; }
 
 
 

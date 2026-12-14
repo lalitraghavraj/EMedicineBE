@@ -55,7 +55,7 @@ namespace EMedicineBE.Model
             cmd.Parameters.AddWithValue("@Password", users.Password);
             cmd.Parameters.AddWithValue("@Email", users.Email);
             DataTable dt = new DataTable();
-            SqlDataAdapter da = new SqlDataAdapter();
+            SqlDataAdapter da = new SqlDataAdapter(cmd);
             da.Fill(dt);
 
             if (dt.Rows.Count > 0)
@@ -120,7 +120,7 @@ namespace EMedicineBE.Model
             Response response = new Response();
             SqlCommand cmd = new SqlCommand("sp_updateUser", con);
             cmd.CommandType = System.Data.CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@FirstName", users.Id);
+            cmd.Parameters.AddWithValue("@Id", users.Id);
             cmd.Parameters.AddWithValue("@FirstName", users.FirstName);
             cmd.Parameters.AddWithValue("@Lastname", users.Lastname);
             cmd.Parameters.AddWithValue("@Password", users.Password);
@@ -177,7 +177,7 @@ namespace EMedicineBE.Model
         public Response PleceOrder(Users users, SqlConnection con)
         {
             Response response = new Response();
-            SqlCommand cmd = new SqlCommand("sp_addtoCart", con);
+            SqlCommand cmd = new SqlCommand("sp_placeOrder", con);
             cmd.CommandType = System.Data.CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue("@UserId", users.Id);
             //cmd.Parameters.AddWithValue("@MedicineId", cart.MedicineId);
@@ -282,7 +282,7 @@ namespace EMedicineBE.Model
          
 
             DataTable dt = new DataTable();
-            SqlDataAdapter da = new SqlDataAdapter();
+            SqlDataAdapter da = new SqlDataAdapter(cmd);
             da.Fill(dt);
 
             if (dt.Rows.Count > 0)
