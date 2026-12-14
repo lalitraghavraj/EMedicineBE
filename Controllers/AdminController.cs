@@ -18,6 +18,7 @@ namespace EMedicineBE.Controllers
 
         [HttpPost]
         [Route("addUpdateMedicine")]
+        [AutoValidateAntiforgeryToken]
         public Response addUpdateMedicine(Medicine medicine)
         {
             Response response = new Response();
