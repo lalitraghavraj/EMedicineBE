@@ -1,4 +1,6 @@
+using EMedicineBE.Services;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,6 +20,21 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.Name = "EMed.Antiforgery";              // HttpOnly cookie the token is checked against
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
+// Typed HttpClient for the supplier API: IHttpClientFactory pools the connections,
+// and the standard resilience handler adds rate limiting, timeouts, retry and a circuit breaker.
+builder.Services.AddHttpClient<ISupplierClient, SupplierClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SupplierApi:BaseUrl"]
+        ?? throw new InvalidOperationException("SupplierApi:BaseUrl is missing in appsettings.json"));
+})
+.AddStandardResilienceHandler(options =>
+{
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(3);        // each try
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(10);  // all tries together
+    options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
+    options.Retry.DisableForUnsafeHttpMethods();                     // never retry POST/PUT/PATCH/DELETE
 });
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
